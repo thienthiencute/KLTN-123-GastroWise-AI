@@ -1,0 +1,235 @@
+name: AI Service CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - 'feat/**'
+      - 'feature/**'
+      - 'fix/**'
+      - 'refactor/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  ai-quality:
+    name: Syntax, Lint, Unit & Backend Contract Tests (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      MONGODB_URI: mongodb://127.0.0.1:27017/gastro_core_test
+      MONGODB_DB_NAME: gastro_core_test
+      MONGODB_COLLECTION_NAME: restaurants
+      INTERNAL_AI_KEY: ci_isolated_ai_test_key_32chars_0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12 (matches Dockerfile)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements*.txt
+
+      - name: Install CPU PyTorch and AI service test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -r requirements-dev.txt ruff
+
+      - name: Validate Python syntax across all tracked files
+        run: |
+          mapfile -t PY_FILES < <(git ls-files '*.py')
+          python -m py_compile "${PY_FILES[@]}"
+
+      - name: Lint check (blocking fatal checks via Ruff)
+        run: |
+          ruff check --select E9,F63,F7,F82 app main.py api.py tests evaluation test_internal_auth.py test_m7_recommender_quality.py test_routing_contract.py
+
+      - name: Lint style report (advisory Ruff summary)
+        id: ruff_advisory
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ruff check app main.py api.py tests evaluation | tee /tmp/ruff-report.txt
+        shell: bash
+
+      - name: Publish Ruff summary
+        if: always()
+        run: |
+          {
+            echo "### AI Service CI — Ruff Advisory Summary"
+            echo "- Outcome: \`${{ steps.ruff_advisory.outcome }}\` (fatal E9/F63/F7/F82 checks are enforced blocking above)"
+            echo '```text'
+            tail -n 20 /tmp/ruff-report.txt 2>/dev/null || echo "No Ruff findings."
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Run HTTP Backend integration contract & MongoDB readiness tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run evaluation metric tests
+        run: python -m unittest discover -s evaluation/tests -p "test_*.py" -v
+
+      - name: Run internal auth, recommender quality, and routing contract tests
+        run: python -m unittest test_internal_auth.py test_m7_recommender_quality.py test_routing_contract.py -v
+
+  ai-startup-smoke:
+    name: FastAPI Startup & Live Contract Smoke Test (Isolated MongoDB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mongo:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CI: 'true'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      MONGODB_URI: mongodb://127.0.0.1:27017/gastro_core_test
+      MONGODB_DB_NAME: gastro_core_test
+      MONGODB_COLLECTION_NAME: restaurants
+      INTERNAL_AI_KEY: ci_isolated_ai_smoke_key_32chars
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12 (matches Dockerfile)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements*.txt
+
+      - name: Install CPU PyTorch and AI service dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -r requirements-dev.txt
+
+      - name: Seed isolated CI test restaurant into gastro_core_test
+        run: |
+          python - << 'EOF'
+          from pymongo import MongoClient
+
+          client = MongoClient("mongodb://127.0.0.1:27017/gastro_core_test", serverSelectionTimeoutMS=5000)
+          col = client["gastro_core_test"]["restaurants"]
+          col.delete_many({})
+          col.insert_one({
+              "tenQuan": "Phở Hòa Pasteur CI Smoke",
+              "diaChi": "260C Pasteur, Quận 3, TP.HCM",
+              "tags": "Món Việt, Phở Bò",
+              "diemTrungBinh": 4.6,
+              "giaCa": "60.000đ - 95.000đ",
+              "lat": 10.7867,
+              "lon": 106.6881,
+              "status": "open",
+          })
+          print("Seeded documents:", col.count_documents({}))
+          EOF
+
+      - name: Start FastAPI app and verify live health, auth, and Backend contract endpoints
+        run: |
+          uvicorn main:app --host 127.0.0.1 --port 5000 > /tmp/ai-uvicorn.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/openapi.json >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+
+          python - << 'EOF'
+          import os
+          import httpx
+
+          base = "http://127.0.0.1:5000"
+          key = os.environ["INTERNAL_AI_KEY"]
+
+          # 1. Health check must report DATA_READY with seeded test restaurant
+          r = httpx.get(f"{base}/", timeout=10)
+          assert r.status_code == 200, f"GET / failed: {r.status_code} {r.text}"
+          body = r.json()
+          assert body["data_status"] == "DATA_READY", f"Unexpected data_status: {body}"
+          assert body["restaurants_loaded"] == 1, f"Unexpected restaurants_loaded: {body}"
+
+          # 2. Missing key -> 401; wrong key -> 403
+          r_no_key = httpx.post(f"{base}/copilot/message", json={"message": "Phở bò"}, timeout=10)
+          assert r_no_key.status_code == 401, f"Expected 401, got {r_no_key.status_code}"
+
+          r_bad_key = httpx.post(
+              f"{base}/copilot/message",
+              json={"message": "Phở bò"},
+              headers={"X-Internal-AI-Key": "wrong_key"},
+              timeout=10,
+          )
+          assert r_bad_key.status_code == 403, f"Expected 403, got {r_bad_key.status_code}"
+
+          # 3. Authenticated Copilot, Recommend, and Route Optimize endpoints
+          headers = {"X-Internal-AI-Key": key}
+          r_copilot = httpx.post(f"{base}/copilot/message", json={"message": "Phở bò"}, headers=headers, timeout=10)
+          assert r_copilot.status_code == 200, f"POST /copilot/message failed: {r_copilot.status_code} {r_copilot.text}"
+          assert "reply" in r_copilot.json() and "intent" in r_copilot.json()
+
+          r_rec = httpx.post(f"{base}/recommend", json={"query": "phở"}, headers=headers, timeout=10)
+          assert r_rec.status_code == 200, f"POST /recommend failed: {r_rec.status_code} {r_rec.text}"
+
+          r_route = httpx.post(
+              f"{base}/routes/optimize",
+              json={
+                  "start_location": [10.7769, 106.7009],
+                  "start_time_mins": 660,
+                  "budget": 200000,
+                  "routing_mode": "motorbike",
+                  "desired_stops": 1,
+                  "candidates": [
+                      {
+                          "id": "smoke_1",
+                          "name": "Phở Hòa Pasteur CI Smoke",
+                          "lat": 10.7867,
+                          "lon": 106.6881,
+                          "meal_type": "main",
+                          "open_time": "06:00",
+                          "close_time": "22:00",
+                          "dining_duration_mins": 45,
+                          "avg_price": 75000,
+                          "rating": 4.6,
+                      }
+                  ],
+              },
+              headers=headers,
+              timeout=10,
+          )
+          assert r_route.status_code == 200, f"POST /routes/optimize failed: {r_route.status_code} {r_route.text}"
+          route_body = r_route.json()
+          assert route_body["status"] == "SUCCESS" and len(route_body["stops"]) == 1
+
+          print("All FastAPI startup and Backend contract smoke assertions PASSED.")
+          EOF
+
+      - name: Print Uvicorn logs on failure
+        if: failure()
+        run: cat /tmp/ai-uvicorn.log || true
