@@ -12,13 +12,15 @@ from typing import List, Optional
 import math
 import os
 import io
+import json
+import urllib.request
 from PIL import Image
 from ultralytics import YOLO
 
 # --- CẤU HÌNH ---
-MONGO_URI = "mongodb+srv://thienthien:GastroWise2026@cluster01.adts0oq.mongodb.net/?appName=Cluster01"
-DB_NAME = "gastrowise"      
-COLLECTION_NAME = "restaurants"
+MONGO_URI = os.getenv("MONGODB_URI") or os.getenv("MONGO_URI") or "mongodb+srv://thienthien:GastroWise2026@cluster01.adts0oq.mongodb.net/gastrowise?retryWrites=true&w=majority&appName=Cluster01"
+DB_NAME = os.getenv("DB_NAME", "gastrowise")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME", "restaurants")
 
 # --- MODELS ---
 class RecommendRequest(BaseModel):
@@ -350,45 +352,56 @@ def calculate_distance(lat1, lon1, lat2, lon2):
         return R * c
     except: return 999.0
 
+def process_mongo_data(data_list):
+    if not data_list:
+        return pd.DataFrame(columns=['id', 'name', 'tags', 'rating', 'price', 'lat', 'lon', 'district'])
+    temp_df = pd.DataFrame(data_list)
+    temp_df['id'] = temp_df['_id'].astype(str)
+    rename_map = {'tenQuan': 'name', 'diemTrungBinh': 'rating', 'giaCa': 'price', 'diaChi': 'address'}
+    temp_df.rename(columns=rename_map, inplace=True)
+    temp_df['tags'] = temp_df['tags'].apply(lambda x: " ".join(x) if isinstance(x, list) else str(x)).fillna('')
+    if 'lat' in temp_df.columns: temp_df['lat'] = temp_df['lat'].apply(clean_coordinate)
+    else: temp_df['lat'] = 0.0
+    if 'lon' in temp_df.columns: temp_df['lon'] = temp_df['lon'].apply(clean_coordinate)
+    else: temp_df['lon'] = 0.0
+    if 'price' not in temp_df.columns: temp_df['price'] = 0.0
+    else: temp_df['price'] = temp_df['price'].apply(clean_price)
+    temp_df['district'] = temp_df['address'].apply(extract_district_from_address)
+    return temp_df
+
 # --- STARTUP ---
 @app.on_event("startup")
 async def startup_event():
     global df, tfidf_vectorizer, sentiment_pipeline, yolo_model
-    print("-> Đang load dữ liệu...")
+    print("-> Đang load dữ liệu quán ăn từ MongoDB...")
+    data_list = []
+    
+    # Thử kết nối MongoDB chính (Atlas hoặc URI cấu hình)
     try:
-        client = MongoClient(MONGO_URI)
+        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
         collection = client[DB_NAME][COLLECTION_NAME]
         data_list = list(collection.find({}))
-        
-        if not data_list:
-            df = pd.DataFrame(columns=['id', 'name', 'tags', 'rating', 'price', 'lat', 'lon', 'district'])
-        else:
-            temp_df = pd.DataFrame(data_list)
-            temp_df['id'] = temp_df['_id'].astype(str)
-            rename_map = {'tenQuan': 'name', 'diemTrungBinh': 'rating', 'giaCa': 'price', 'diaChi': 'address'}
-            temp_df.rename(columns=rename_map, inplace=True)
-            
-            temp_df['tags'] = temp_df['tags'].apply(lambda x: " ".join(x) if isinstance(x, list) else str(x)).fillna('')
-            
-            if 'lat' in temp_df.columns: temp_df['lat'] = temp_df['lat'].apply(clean_coordinate)
-            else: temp_df['lat'] = 0.0
-            if 'lon' in temp_df.columns: temp_df['lon'] = temp_df['lon'].apply(clean_coordinate)
-            else: temp_df['lon'] = 0.0
-            
-            if 'price' not in temp_df.columns:
-                temp_df['price'] = 0.0
-            else:
-                temp_df['price'] = temp_df['price'].apply(clean_price)
-                
-            temp_df['district'] = temp_df['address'].apply(extract_district_from_address)
-            
-            df = temp_df
+        print(f"-> Kết nối MongoDB chính thành công ({len(data_list)} quán ăn).")
+    except Exception as e:
+        print(f"⚠️ Không thể kết nối MongoDB chính ({e}). Thử fallback sang MongoDB Local...")
+        try:
+            client_local = MongoClient("mongodb://localhost:27017/", serverSelectionTimeoutMS=2000)
+            collection_local = client_local[DB_NAME][COLLECTION_NAME]
+            data_list = list(collection_local.find({}))
+            print(f"-> Kết nối fallback MongoDB Local thành công ({len(data_list)} quán ăn).")
+        except Exception as local_e:
+            print(f"❌ Không thể kết nối tới cả MongoDB Local: {local_e}")
+
+    try:
+        df = process_mongo_data(data_list)
+        if not df.empty:
             tfidf_vectorizer = TfidfVectorizer()
             tag_matrix = tfidf_vectorizer.fit_transform(df['tags'])
-            print(f"-> Load thành công {len(df)} quán ăn.")
-            
+            print(f"-> Khởi tạo TF-IDF thành công cho {len(df)} quán ăn.")
+        else:
+            print("⚠️ Cảnh báo: Dữ liệu DataFrame trống. API sẽ dùng fallback mặc định.")
     except Exception as e:
-        print(f"!!! Lỗi Critical khi load DB: {e}")
+        print(f"!!! Lỗi xử lý DataFrame/TF-IDF: {e}")
         df = pd.DataFrame()
 
     try:
@@ -665,7 +678,77 @@ async def handle_chat(request_data: ChatRequest):
         "reply_text": reply,
         "data": top_results
     }
-# ... (Phần if __name__ == "__main__": giữ nguyên)
+
+# [MỚI] Model & Endpoint Gợi ý theo Thời tiết Realtime (Open-Meteo)
+class WeatherRecommendRequest(BaseModel):
+    user_gps: Optional[List[float]] = None
+
+@app.post("/weather-recommend")
+async def handle_weather_recommend(request_data: WeatherRecommendRequest):
+    user_gps = request_data.user_gps
+    lat = user_gps[0] if user_gps and len(user_gps) >= 2 else 10.7769
+    lon = user_gps[1] if user_gps and len(user_gps) >= 2 else 106.7009
+
+    weather_type = "cool"
+    temp = 28.0
+    condition_code = 0
+    condition_text = "Trời nắng mát"
+    banner_title = "🌤️ Món ngon dành riêng cho bạn hôm nay!"
+    banner_desc = "Khám phá các địa điểm ẩm thực nổi tiếng được đánh giá cao nhất."
+    search_query = "cơm tấm bún phở lẩu"
+
+    try:
+        weather_url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code&timezone=Asia%2FBangkok"
+        req = urllib.request.Request(weather_url, headers={'User-Agent': 'GastroWise-AI/1.0'})
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            current = data.get("current", {})
+            temp = float(current.get("temperature_2m", 28.0))
+            condition_code = int(current.get("weather_code", 0))
+
+            if condition_code in [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99]:
+                weather_type = "rainy"
+                condition_text = "Trời đang có mưa"
+                banner_title = f"🌧️ Ngoài trời đang mưa ({round(temp)}°C) - Thưởng thức ngay các món nóng sốt!"
+                banner_desc = "Thời tiết mưa gió rất thích hợp để thưởng thức lẩu cay nóng, phở bò nghi ngút khói hoặc cháo nóng hổi."
+                search_query = "lẩu phở cháo súp nướng"
+            elif temp >= 32.0:
+                weather_type = "hot"
+                condition_text = "Trời nắng nóng"
+                banner_title = f"☀️ Trời nắng nóng ({round(temp)}°C) - Giải nhiệt thanh mát ngay!"
+                banner_desc = "Thời tiết oi bức, hãy nạp năng lượng cùng trà sữa mát lạnh, sinh tố tươi hoặc các món thanh nhiệt."
+                search_query = "trà sữa sinh tố chè nước ép"
+            else:
+                weather_type = "cool"
+                condition_text = "Thời tiết mát mẻ"
+                banner_title = f"🌤️ Thời tiết mát mẻ lý tưởng ({round(temp)}°C) - Trải nghiệm ẩm thực tuyệt vời!"
+                banner_desc = "Khí hậu dễ chịu hôm nay là cơ hội tuyệt vời để cùng bạn bè khám phá những địa điểm ẩm thực hàng đầu."
+                search_query = "cơm tấm bún bò gà nướng bánh mì"
+    except Exception as e:
+        print(f"Lỗi lấy thông tin thời tiết Open-Meteo ({e}), sử dụng thông tin fallback.")
+
+    scores_list = []
+    try:
+        rec_req = RecommendRequest(
+            query=search_query,
+            user_gps=user_gps
+        )
+        rec_result = await handle_recommendation(rec_req)
+        scores_list = rec_result.get("scores", [])[:10]
+    except Exception as e:
+        print(f"Lỗi gợi ý món ăn theo thời tiết: {e}")
+
+    return {
+        "weather": {
+            "temperature": temp,
+            "condition_text": condition_text,
+            "condition_code": condition_code,
+            "banner_title": banner_title,
+            "banner_desc": banner_desc,
+            "weather_type": weather_type
+        },
+        "scores": scores_list
+    }
 
 if __name__ == "__main__":
     uvicorn.run("api:app", host="127.0.0.1", port=5000, reload=True)
