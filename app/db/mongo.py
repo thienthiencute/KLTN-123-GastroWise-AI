@@ -31,6 +31,27 @@ EXPECTED_COLUMNS = [
 ]
 
 
+# [M13.3] Same rule as the Core API's public visibility filter: only open
+# restaurants (or legacy documents with no status) that are not under manual
+# review and were not rejected by an admin may feed recommendations.
+PUBLIC_RESTAURANT_QUERY = {
+    "status": {"$in": ["open", None]},
+    "requiresManualReview": {"$ne": True},
+    "reviewStatus": {"$ne": "rejected"},
+}
+
+
+def is_publicly_visible_restaurant(doc: Dict[str, Any]) -> bool:
+    status = doc.get("status")
+    if status not in ("open", None):
+        return False
+    if doc.get("requiresManualReview") is True:
+        return False
+    if doc.get("reviewStatus") == "rejected":
+        return False
+    return True
+
+
 class DatabaseLoadError(RuntimeError):
     """Raised when MongoDB authentication, authorization, or connection fails."""
 
@@ -54,6 +75,7 @@ _validation_summary: Dict[str, Any] = {
     "invalid_coordinates_count": 0,
     "missing_tags_count": 0,
     "missing_address_count": 0,
+    "unverified_skipped": 0,
 }
 
 
@@ -160,6 +182,7 @@ def normalize_and_validate_documents(
     rows: List[Dict[str, Any]] = []
 
     rejected_count = 0
+    unverified_skipped = 0
     duplicates_skipped = 0
     invalid_coordinates_count = 0
     missing_tags_count = 0
@@ -168,6 +191,12 @@ def normalize_and_validate_documents(
     for doc in raw_docs:
         if not isinstance(doc, dict):
             rejected_count += 1
+            continue
+
+        # Defense in depth: the Mongo query already filters, but never let a
+        # closed, pending, quarantined or rejected restaurant into the model.
+        if not is_publicly_visible_restaurant(doc):
+            unverified_skipped += 1
             continue
 
         raw_id = doc.get("_id") if doc.get("_id") is not None else doc.get("id")
@@ -250,6 +279,7 @@ def normalize_and_validate_documents(
         "invalid_coordinates_count": invalid_coordinates_count,
         "missing_tags_count": missing_tags_count,
         "missing_address_count": missing_address_count,
+        "unverified_skipped": unverified_skipped,
     }
 
     normalized_df = (
@@ -298,6 +328,7 @@ def load_dataset_from_mongo():
             "invalid_coordinates_count": 0,
             "missing_tags_count": 0,
             "missing_address_count": 0,
+            "unverified_skipped": 0,
         }
         df = None
         tfidf_vectorizer = None
@@ -308,7 +339,7 @@ def load_dataset_from_mongo():
         client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000, connectTimeoutMS=5000)
         client.admin.command("ping")
         collection = client[DB_NAME][COLLECTION_NAME]
-        data_list = list(collection.find({}))
+        data_list = list(collection.find(PUBLIC_RESTAURANT_QUERY))
         _last_db_error = None
 
         if not data_list:
@@ -325,6 +356,7 @@ def load_dataset_from_mongo():
                 "invalid_coordinates_count": 0,
                 "missing_tags_count": 0,
                 "missing_address_count": 0,
+                "unverified_skipped": 0,
             }
             print(f"-> [MongoDB Loader] Authenticated cleanly to '{DB_NAME}.{COLLECTION_NAME}', loaded 0 documents ({DATA_STATUS_EMPTY}).")
             return False
