@@ -1,13 +1,23 @@
-fastapi
-uvicorn
-pandas
-pymongo
-scikit-learn
-transformers
-torch
-ultralytics
-pydantic
-python-multipart
-Pillow
-opencv-python-headless
-requests
+# Pinned to the package set of the last green AI Service CI run on main
+# (2026-12-02, run 46852266470, Python 3.12). Unpinned installs broke every
+# request: opentelemetry-api 1.46.0 made get_logger() arguments keyword-only,
+# while fastapi <=0.165.1 calls it positionally (TypeError -> HTTP 500).
+# Change a pin only together with a CI run that proves the new set works.
+fastapi==0.165.0
+starlette==1.10.0
+opentelemetry-api==1.45.3
+uvicorn==0.55.0
+pandas==3.1.2
+numpy==2.5.4
+pymongo==4.20.2
+scikit-learn==1.9.1
+transformers==5.25.0
+# CI installs the CPU wheels of the same versions first (see ai-ci.yml).
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.225
+pydantic==2.14.4
+python-multipart==0.0.34
+Pillow==13.0.0
+opencv-python-headless==5.1.0.95
+requests==2.34.2
