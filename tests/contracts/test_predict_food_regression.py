@@ -34,10 +34,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
-from PIL import Image
+# ultralytics patches PIL.Image.open and may pip-install pi-heif when it sees an
+# unreadable image (see test_unreadable_image_currently_returns_500). Never let
+# a test run install packages. Must be set before ultralytics is imported.
+os.environ.setdefault("YOLO_AUTOINSTALL", "False")
 
-import main
+from fastapi.testclient import TestClient  # noqa: E402
+from PIL import Image  # noqa: E402
+
+import main  # noqa: E402
 
 TEST_AI_KEY = "test_predict_food_regression_key_32c"
 HEADERS = {"X-Internal-AI-Key": TEST_AI_KEY}

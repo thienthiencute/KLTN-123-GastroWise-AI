@@ -10,6 +10,7 @@ import ast
 import io
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 from pydantic import ValidationError
@@ -290,6 +291,19 @@ class TestImageIO(unittest.TestCase):
         self._assert_code("too_many_pixels", _image_bytes("PNG", size=(40, 20)), max_pixels=799)
         truncated = _image_bytes("JPEG", size=(64, 64))[:200]
         self._assert_code("corrupt", truncated)
+
+    def test_does_not_use_patched_image_open(self):
+        """ultralytics patches PIL.Image.open to pip-install pi-heif on unknown
+        images; the loader must never go through Image.open."""
+        def boom(*_args, **_kwargs):
+            raise AssertionError("PIL.Image.open must not be called")
+
+        with patch.object(Image, "open", boom):
+            self.assertEqual(load_image(_image_bytes("JPEG")).mode, "RGB")
+            self.assertEqual(load_image(_image_bytes("PNG")).mode, "RGB")
+            self.assertEqual(load_image(_image_bytes("WEBP")).mode, "RGB")
+            self._assert_code("corrupt", b"not an image at all")
+            self._assert_code("corrupt", b"\xff\xd8\xff" + b"\x00" * 50)
 
     def test_batch_size_limits(self):
         validate_batch_size(1)
