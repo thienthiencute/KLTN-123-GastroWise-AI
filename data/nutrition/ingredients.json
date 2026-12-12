@@ -1,0 +1,894 @@
+{
+  "schema_version": 1,
+  "basis": "per 100 g edible portion",
+  "ingredients": [
+    {
+      "ingredient_id": "banh_pho_cooked",
+      "name_vi": "Bánh phở (đã trụng)",
+      "name_en": "Flat rice noodles, cooked",
+      "aliases_vi": [
+        "bánh phở",
+        "sợi phở"
+      ],
+      "state": "cooked",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "168914",
+        "food_code": "20134",
+        "description": "Rice noodles, cooked"
+      },
+      "match_quality": "close",
+      "match_note": "SR 'Rice noodles, cooked' không phân biệt sợi dẹt (bánh phở) và sợi tròn; độ ẩm thực tế phụ thuộc cách trụng.",
+      "per_100g": {
+        "energy_kcal": 108.0,
+        "protein_g": 1.79,
+        "carbs_g": 24.01,
+        "fat_g": 0.2
+      }
+    },
+    {
+      "ingredient_id": "bun_cooked",
+      "name_vi": "Bún (đã luộc)",
+      "name_en": "Rice vermicelli, cooked",
+      "aliases_vi": [
+        "bún",
+        "bún tươi"
+      ],
+      "state": "cooked",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "168914",
+        "food_code": "20134",
+        "description": "Rice noodles, cooked"
+      },
+      "match_quality": "close",
+      "match_note": "Bún Việt Nam làm từ bột gạo lên men, độ ẩm có thể khác 'Rice noodles, cooked'.",
+      "per_100g": {
+        "energy_kcal": 108.0,
+        "protein_g": 1.79,
+        "carbs_g": 24.01,
+        "fat_g": 0.2
+      }
+    },
+    {
+      "ingredient_id": "beef_eye_round_raw",
+      "name_vi": "Thịt bò thăn/bắp (tái)",
+      "name_en": "Beef, eye of round, lean, raw",
+      "aliases_vi": [
+        "bò tái",
+        "thịt bò tái"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "171762",
+        "food_code": "23363",
+        "description": "Beef, round, eye of round steak, boneless, separable lean only, trimmed to 0\" fat, all grades, raw"
+      },
+      "match_quality": "close",
+      "match_note": "Cắt thịt Mỹ (eye of round, lean only, 0\" fat, all grades); thịt bò tái Việt Nam thường là thăn/bắp, mỡ thực tế có thể cao hơn.",
+      "per_100g": {
+        "energy_kcal": 121.0,
+        "protein_g": 23.37,
+        "carbs_g": 0.0,
+        "fat_g": 3.04
+      }
+    },
+    {
+      "ingredient_id": "beef_brisket_raw",
+      "name_vi": "Nạm bò",
+      "name_en": "Beef, brisket, flat half, lean, raw",
+      "aliases_vi": [
+        "nạm",
+        "bò chín"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "168656",
+        "food_code": "13595",
+        "description": "Beef, brisket, flat half, boneless separable lean only, trimmed to 0\" fat, all grades, raw"
+      },
+      "match_quality": "close",
+      "match_note": "Nạm/gầu thực tế có thể còn mỡ; bản SR là lean only, trimmed 0\" fat. Khi nấu chín trọng lượng giảm (cần hệ số hao hụt ở N2).",
+      "per_100g": {
+        "energy_kcal": 132.0,
+        "protein_g": 21.47,
+        "carbs_g": 0.0,
+        "fat_g": 5.11
+      }
+    },
+    {
+      "ingredient_id": "beef_broth",
+      "name_vi": "Nước dùng bò",
+      "name_en": "Beef stock, home-prepared",
+      "aliases_vi": [
+        "nước lèo",
+        "nước phở"
+      ],
+      "state": "cooked",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "172883",
+        "food_code": "6170",
+        "description": "Soup, stock, beef, home-prepared"
+      },
+      "match_quality": "proxy",
+      "match_note": "Nước dùng phở có xương, mỡ, gia vị (quế, hồi, gừng, đường phèn) và nồng độ khác stock Mỹ; năng lượng thực tế có thể cao hơn đáng kể do mỡ nổi.",
+      "per_100g": {
+        "energy_kcal": 13.0,
+        "protein_g": 1.97,
+        "carbs_g": 1.2,
+        "fat_g": 0.09
+      }
+    },
+    {
+      "ingredient_id": "onion_raw",
+      "name_vi": "Hành tây",
+      "name_en": "Onions, raw",
+      "aliases_vi": [
+        "hành tây"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "170000",
+        "food_code": "11282",
+        "description": "Onions, raw"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 40.0,
+        "protein_g": 1.1,
+        "carbs_g": 9.34,
+        "fat_g": 0.1
+      }
+    },
+    {
+      "ingredient_id": "scallion_raw",
+      "name_vi": "Hành lá",
+      "name_en": "Scallions, raw",
+      "aliases_vi": [
+        "hành lá",
+        "hành hoa"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "170005",
+        "food_code": "11291",
+        "description": "Onions, spring or scallions (includes tops and bulb), raw"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 32.0,
+        "protein_g": 1.83,
+        "carbs_g": 7.34,
+        "fat_g": 0.19
+      }
+    },
+    {
+      "ingredient_id": "cilantro_raw",
+      "name_vi": "Ngò (rau mùi)",
+      "name_en": "Coriander (cilantro) leaves, raw",
+      "aliases_vi": [
+        "ngò rí",
+        "rau mùi"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "169997",
+        "food_code": "11165",
+        "description": "Coriander (cilantro) leaves, raw"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 23.0,
+        "protein_g": 2.13,
+        "carbs_g": 3.67,
+        "fat_g": 0.52
+      }
+    },
+    {
+      "ingredient_id": "basil_raw",
+      "name_vi": "Húng quế",
+      "name_en": "Basil, fresh",
+      "aliases_vi": [
+        "húng quế",
+        "rau quế"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "172232",
+        "food_code": "2044",
+        "description": "Basil, fresh"
+      },
+      "match_quality": "close",
+      "match_note": "SR là sweet basil; húng quế Việt Nam (Thai basil) là giống khác, khối lượng dùng rất nhỏ.",
+      "per_100g": {
+        "energy_kcal": 23.0,
+        "protein_g": 3.15,
+        "carbs_g": 2.65,
+        "fat_g": 0.64
+      }
+    },
+    {
+      "ingredient_id": "perilla_raw",
+      "name_vi": "Tía tô / kinh giới",
+      "name_en": "Perilla / Vietnamese balm leaves",
+      "aliases_vi": [
+        "tía tô",
+        "kinh giới"
+      ],
+      "state": "raw",
+      "source_ref": null,
+      "match_quality": "unmapped",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": null,
+        "protein_g": null,
+        "carbs_g": null,
+        "fat_g": null
+      }
+    },
+    {
+      "ingredient_id": "bean_sprouts_raw",
+      "name_vi": "Giá đỗ",
+      "name_en": "Mung bean sprouts, raw",
+      "aliases_vi": [
+        "giá",
+        "giá đỗ"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "169957",
+        "food_code": "11043",
+        "description": "Mung beans, mature seeds, sprouted, raw"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 30.0,
+        "protein_g": 3.04,
+        "carbs_g": 5.94,
+        "fat_g": 0.18
+      }
+    },
+    {
+      "ingredient_id": "lime_juice",
+      "name_vi": "Nước cốt chanh",
+      "name_en": "Lime juice, raw",
+      "aliases_vi": [
+        "chanh"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "168156",
+        "food_code": "9160",
+        "description": "Lime juice, raw"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 25.0,
+        "protein_g": 0.42,
+        "carbs_g": 8.42,
+        "fat_g": 0.07
+      }
+    },
+    {
+      "ingredient_id": "fish_sauce",
+      "name_vi": "Nước mắm",
+      "name_en": "Fish sauce, ready-to-serve",
+      "aliases_vi": [
+        "nước mắm"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "174531",
+        "food_code": "6179",
+        "description": "Sauce, fish, ready-to-serve"
+      },
+      "match_quality": "close",
+      "match_note": "Độ đạm nước mắm Việt Nam thay đổi theo loại (độ đạm ghi trên nhãn).",
+      "per_100g": {
+        "energy_kcal": 35.0,
+        "protein_g": 5.06,
+        "carbs_g": 3.64,
+        "fat_g": 0.01
+      }
+    },
+    {
+      "ingredient_id": "chili_red_raw",
+      "name_vi": "Ớt đỏ",
+      "name_en": "Peppers, hot chili, red, raw",
+      "aliases_vi": [
+        "ớt"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "170106",
+        "food_code": "11819",
+        "description": "Peppers, hot chili, red, raw"
+      },
+      "match_quality": "close",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 40.0,
+        "protein_g": 1.87,
+        "carbs_g": 8.81,
+        "fat_g": 0.44
+      }
+    },
+    {
+      "ingredient_id": "garlic_raw",
+      "name_vi": "Tỏi",
+      "name_en": "Garlic, raw",
+      "aliases_vi": [
+        "tỏi"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "169230",
+        "food_code": "11215",
+        "description": "Garlic, raw"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 149.0,
+        "protein_g": 6.36,
+        "carbs_g": 33.06,
+        "fat_g": 0.5
+      }
+    },
+    {
+      "ingredient_id": "sugar",
+      "name_vi": "Đường cát trắng",
+      "name_en": "Sugars, granulated",
+      "aliases_vi": [
+        "đường"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "169655",
+        "food_code": "19335",
+        "description": "Sugars, granulated"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 387.0,
+        "protein_g": 0.0,
+        "carbs_g": 99.98,
+        "fat_g": 0.0
+      }
+    },
+    {
+      "ingredient_id": "vinegar",
+      "name_vi": "Giấm gạo",
+      "name_en": "Vinegar, distilled",
+      "aliases_vi": [
+        "giấm"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "172237",
+        "food_code": "2053",
+        "description": "Vinegar, distilled"
+      },
+      "match_quality": "proxy",
+      "match_note": "Giấm gạo Việt Nam không có trong SR; dùng giấm chưng cất (năng lượng rất thấp, ảnh hưởng không đáng kể).",
+      "per_100g": {
+        "energy_kcal": 18.0,
+        "protein_g": 0.0,
+        "carbs_g": 0.04,
+        "fat_g": 0.0
+      }
+    },
+    {
+      "ingredient_id": "water",
+      "name_vi": "Nước",
+      "name_en": "Water, tap, drinking",
+      "aliases_vi": [
+        "nước"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "173647",
+        "food_code": "14411",
+        "description": "Beverages, water, tap, drinking"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 0.0,
+        "protein_g": 0.0,
+        "carbs_g": 0.0,
+        "fat_g": 0.0
+      }
+    },
+    {
+      "ingredient_id": "salt",
+      "name_vi": "Muối",
+      "name_en": "Salt, table",
+      "aliases_vi": [
+        "muối"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "173468",
+        "food_code": "2047",
+        "description": "Salt, table"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 0.0,
+        "protein_g": 0.0,
+        "carbs_g": 0.0,
+        "fat_g": 0.0
+      }
+    },
+    {
+      "ingredient_id": "baguette_vn",
+      "name_vi": "Bánh mì ổ (vỏ)",
+      "name_en": "French or vienna bread",
+      "aliases_vi": [
+        "ổ bánh mì",
+        "bánh mì không"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "172675",
+        "food_code": "18029",
+        "description": "Bread, french or vienna (includes sourdough)"
+      },
+      "match_quality": "proxy",
+      "match_note": "Bánh mì Việt Nam ruột xốp, nhẹ hơn baguette Pháp/Mỹ; một số lò pha bột gạo. Cần cân ổ bánh thật.",
+      "per_100g": {
+        "energy_kcal": 272.0,
+        "protein_g": 10.75,
+        "carbs_g": 51.88,
+        "fat_g": 2.42
+      }
+    },
+    {
+      "ingredient_id": "liver_pate",
+      "name_vi": "Pa tê gan",
+      "name_en": "Pate, liver, canned",
+      "aliases_vi": [
+        "pa tê",
+        "pate"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "172930",
+        "food_code": "7055",
+        "description": "Pate, liver, not specified, canned"
+      },
+      "match_quality": "proxy",
+      "match_note": "Pa tê Việt Nam (gan heo, mỡ, bánh mì) khác pate đóng hộp Mỹ; tỷ lệ mỡ thay đổi theo nơi bán.",
+      "per_100g": {
+        "energy_kcal": 319.0,
+        "protein_g": 14.2,
+        "carbs_g": 1.5,
+        "fat_g": 28.0
+      }
+    },
+    {
+      "ingredient_id": "mayonnaise",
+      "name_vi": "Bơ trứng / sốt mayonnaise",
+      "name_en": "Mayonnaise, regular",
+      "aliases_vi": [
+        "bơ",
+        "sốt bơ"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "171009",
+        "food_code": "4025",
+        "description": "Salad dressing, mayonnaise, regular"
+      },
+      "match_quality": "proxy",
+      "match_note": "'Bơ' trong bánh mì thường là sốt trứng-dầu tự làm, không phải mayonnaise công nghiệp.",
+      "per_100g": {
+        "energy_kcal": 680.0,
+        "protein_g": 0.96,
+        "carbs_g": 0.57,
+        "fat_g": 74.85
+      }
+    },
+    {
+      "ingredient_id": "cha_lua",
+      "name_vi": "Chả lụa (giò lụa)",
+      "name_en": "Vietnamese pork roll",
+      "aliases_vi": [
+        "chả lụa",
+        "giò lụa"
+      ],
+      "state": "processed",
+      "source_ref": null,
+      "match_quality": "unmapped",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": null,
+        "protein_g": null,
+        "carbs_g": null,
+        "fat_g": null
+      }
+    },
+    {
+      "ingredient_id": "carrot_raw",
+      "name_vi": "Cà rốt (đồ chua)",
+      "name_en": "Carrots, raw",
+      "aliases_vi": [
+        "cà rốt",
+        "đồ chua"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "170393",
+        "food_code": "11124",
+        "description": "Carrots, raw"
+      },
+      "match_quality": "close",
+      "match_note": "Đồ chua ngâm đường-giấm: số liệu là cà rốt sống, chưa tính đường hấp thụ khi ngâm.",
+      "per_100g": {
+        "energy_kcal": 41.0,
+        "protein_g": 0.93,
+        "carbs_g": 9.58,
+        "fat_g": 0.24
+      }
+    },
+    {
+      "ingredient_id": "daikon_raw",
+      "name_vi": "Củ cải trắng (đồ chua)",
+      "name_en": "Radishes, oriental (daikon), raw",
+      "aliases_vi": [
+        "củ cải trắng"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "168451",
+        "food_code": "11430",
+        "description": "Radishes, oriental, raw"
+      },
+      "match_quality": "close",
+      "match_note": "Đồ chua ngâm đường-giấm: số liệu là củ cải sống, chưa tính đường hấp thụ khi ngâm.",
+      "per_100g": {
+        "energy_kcal": 18.0,
+        "protein_g": 0.6,
+        "carbs_g": 4.1,
+        "fat_g": 0.1
+      }
+    },
+    {
+      "ingredient_id": "cucumber_raw",
+      "name_vi": "Dưa leo",
+      "name_en": "Cucumber, with peel, raw",
+      "aliases_vi": [
+        "dưa chuột",
+        "dưa leo"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "168409",
+        "food_code": "11205",
+        "description": "Cucumber, with peel, raw"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 15.0,
+        "protein_g": 0.65,
+        "carbs_g": 3.63,
+        "fat_g": 0.11
+      }
+    },
+    {
+      "ingredient_id": "lettuce_raw",
+      "name_vi": "Xà lách",
+      "name_en": "Lettuce, green leaf, raw",
+      "aliases_vi": [
+        "xà lách",
+        "rau sống"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "169249",
+        "food_code": "11253",
+        "description": "Lettuce, green leaf, raw"
+      },
+      "match_quality": "close",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 15.0,
+        "protein_g": 1.36,
+        "carbs_g": 2.87,
+        "fat_g": 0.15
+      }
+    },
+    {
+      "ingredient_id": "pork_shoulder_raw",
+      "name_vi": "Thịt nạc vai heo (sống)",
+      "name_en": "Pork, shoulder, lean and fat, raw",
+      "aliases_vi": [
+        "nạc vai",
+        "thịt heo"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "167843",
+        "food_code": "10070",
+        "description": "Pork, fresh, shoulder, whole, separable lean and fat, raw"
+      },
+      "match_quality": "close",
+      "match_note": "Thịt nướng có ướp đường, nước mắm, dầu và giảm nước khi nướng: cần công thức ướp + hệ số hao hụt ở N2.",
+      "per_100g": {
+        "energy_kcal": 236.0,
+        "protein_g": 17.18,
+        "carbs_g": 0.0,
+        "fat_g": 17.99
+      }
+    },
+    {
+      "ingredient_id": "pork_belly_raw",
+      "name_vi": "Thịt ba chỉ (sống)",
+      "name_en": "Pork, belly, raw",
+      "aliases_vi": [
+        "ba chỉ",
+        "ba rọi"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "167812",
+        "food_code": "10005",
+        "description": "Pork, fresh, belly, raw"
+      },
+      "match_quality": "close",
+      "match_note": "Gỏi cuốn dùng ba chỉ luộc; số SR là sống, luộc làm giảm nước và một phần mỡ.",
+      "per_100g": {
+        "energy_kcal": 518.0,
+        "protein_g": 9.34,
+        "carbs_g": 0.0,
+        "fat_g": 53.01
+      }
+    },
+    {
+      "ingredient_id": "shrimp_cooked",
+      "name_vi": "Tôm luộc",
+      "name_en": "Shrimp, mixed species, cooked, moist heat",
+      "aliases_vi": [
+        "tôm"
+      ],
+      "state": "cooked",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "171971",
+        "food_code": "15151",
+        "description": "Crustaceans, shrimp, mixed species, cooked, moist heat (may contain additives to retain moisture)"
+      },
+      "match_quality": "close",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 119.0,
+        "protein_g": 22.78,
+        "carbs_g": 1.52,
+        "fat_g": 1.7
+      }
+    },
+    {
+      "ingredient_id": "peanuts_roasted",
+      "name_vi": "Đậu phộng rang",
+      "name_en": "Peanuts, dry-roasted, without salt",
+      "aliases_vi": [
+        "đậu phộng",
+        "lạc rang"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "173806",
+        "food_code": "16390",
+        "description": "Peanuts, all types, dry-roasted, without salt"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 587.0,
+        "protein_g": 24.35,
+        "carbs_g": 21.26,
+        "fat_g": 49.66
+      }
+    },
+    {
+      "ingredient_id": "rice_paper",
+      "name_vi": "Bánh tráng",
+      "name_en": "Rice paper",
+      "aliases_vi": [
+        "bánh tráng",
+        "bánh đa nem"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_fndds_2021_2023",
+        "food_id": "2708166",
+        "food_code": "54319500",
+        "description": "Rice paper"
+      },
+      "match_quality": "close",
+      "match_note": "Bản ghi FNDDS (công thức: bột gạo, bột năng, muối); bánh tráng Việt Nam khác nhau theo vùng.",
+      "per_100g": {
+        "energy_kcal": 323.0,
+        "protein_g": 5.91,
+        "carbs_g": 72.3,
+        "fat_g": 1.11
+      }
+    },
+    {
+      "ingredient_id": "hoisin_sauce",
+      "name_vi": "Tương đen (hoisin)",
+      "name_en": "Hoisin sauce, ready-to-serve",
+      "aliases_vi": [
+        "tương đen"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "172886",
+        "food_code": "6175",
+        "description": "Sauce, hoisin, ready-to-serve"
+      },
+      "match_quality": "close",
+      "match_note": "Nước chấm gỏi cuốn thường pha tương đen với bơ đậu phộng, nước; cần công thức pha.",
+      "per_100g": {
+        "energy_kcal": 220.0,
+        "protein_g": 3.31,
+        "carbs_g": 44.08,
+        "fat_g": 3.39
+      }
+    },
+    {
+      "ingredient_id": "rice_flour",
+      "name_vi": "Bột gạo",
+      "name_en": "Rice flour, white, unenriched",
+      "aliases_vi": [
+        "bột gạo"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "169714",
+        "food_code": "20061",
+        "description": "Rice flour, white, unenriched"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 366.0,
+        "protein_g": 5.95,
+        "carbs_g": 80.13,
+        "fat_g": 1.42
+      }
+    },
+    {
+      "ingredient_id": "tapioca_starch",
+      "name_vi": "Bột năng",
+      "name_en": "Tapioca, pearl, dry",
+      "aliases_vi": [
+        "bột năng",
+        "tinh bột sắn"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "169717",
+        "food_code": "20068",
+        "description": "Tapioca, pearl, dry"
+      },
+      "match_quality": "proxy",
+      "match_note": "SR không có bột năng (tapioca starch); dùng tapioca hạt khô (cùng là tinh bột sắn, thành phần gần như tinh bột).",
+      "per_100g": {
+        "energy_kcal": 358.0,
+        "protein_g": 0.19,
+        "carbs_g": 88.69,
+        "fat_g": 0.02
+      }
+    },
+    {
+      "ingredient_id": "egg_raw",
+      "name_vi": "Trứng gà",
+      "name_en": "Egg, whole, raw, fresh",
+      "aliases_vi": [
+        "trứng"
+      ],
+      "state": "raw",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "171287",
+        "food_code": "1123",
+        "description": "Egg, whole, raw, fresh"
+      },
+      "match_quality": "exact",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 143.0,
+        "protein_g": 12.56,
+        "carbs_g": 0.72,
+        "fat_g": 9.51
+      }
+    },
+    {
+      "ingredient_id": "cooking_oil",
+      "name_vi": "Dầu ăn",
+      "name_en": "Oil, soybean, salad or cooking",
+      "aliases_vi": [
+        "dầu",
+        "dầu chiên"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "171411",
+        "food_code": "4044",
+        "description": "Oil, soybean, salad or cooking"
+      },
+      "match_quality": "proxy",
+      "match_note": "Dầu ăn Việt Nam thường là dầu đậu nành hoặc dầu pha; mọi dầu thực vật ~100 g chất béo/100 g. Lượng dầu thấm khi chiên phải cân (trước/sau).",
+      "per_100g": {
+        "energy_kcal": 884.0,
+        "protein_g": 0.0,
+        "carbs_g": 0.0,
+        "fat_g": 100.0
+      }
+    },
+    {
+      "ingredient_id": "soy_sauce",
+      "name_vi": "Xì dầu (nước tương)",
+      "name_en": "Soy sauce (shoyu)",
+      "aliases_vi": [
+        "xì dầu",
+        "nước tương"
+      ],
+      "state": "processed",
+      "source_ref": {
+        "source_id": "usda_fdc_sr_legacy_2018_04",
+        "food_id": "174277",
+        "food_code": "16123",
+        "description": "Soy sauce made from soy and wheat (shoyu)"
+      },
+      "match_quality": "close",
+      "match_note": null,
+      "per_100g": {
+        "energy_kcal": 53.0,
+        "protein_g": 8.14,
+        "carbs_g": 4.93,
+        "fat_g": 0.57
+      }
+    }
+  ]
+}

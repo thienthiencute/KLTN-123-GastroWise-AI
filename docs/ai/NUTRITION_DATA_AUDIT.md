@@ -52,6 +52,7 @@ Giá trị trên một khẩu phần mô tả bằng chữ, không có khối l�
 - Thiếu dữ liệu thì trả `status="no_data"` và mọi giá trị là `None`. Không có giá trị mặc định.
 - Một kết quả `available` phải có ít nhất một nguồn `verified` (schema bắt buộc). Dữ liệu trong dict này không bao giờ đạt điều kiện đó.
 - Nguồn dự kiến cho N1 (Q119): Bảng thành phần thực phẩm Việt Nam 2007 kết hợp USDA FoodData Central (CC0). Phải xác minh license của bảng Việt Nam và ghi trích dẫn cho từng số. Công thức món do nhóm tự cân (Q120).
+- Kết quả N1: xem `docs/ai/NUTRITION_N1_DATASET.md`. USDA FDC đã xác minh CC0; bảng Việt Nam 2007 **chưa** tìm thấy license nên chưa dùng.
 
 ## 5. Không làm trong N0
 
