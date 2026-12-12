@@ -1,0 +1,7 @@
+# Image for the separate Nutrition Modal app (modal_nutrition_app.py).
+# A subset of requirements.txt with the SAME pins (no new dependency);
+# tests/test_nutrition_api.py fails if a pin drifts from requirements.txt.
+fastapi==0.165.0
+starlette==1.10.0
+opentelemetry-api==1.45.3
+pydantic==2.14.4
