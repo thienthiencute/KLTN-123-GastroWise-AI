@@ -25,7 +25,9 @@ from app.nutrition.dataset import (
     RecipeStatus,
     data_quality,
     dish_readiness,
+    ingredient_blockers,
     load_dataset,
+    recipe_match_notes,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -212,17 +214,6 @@ class ValidatorRulesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "grams on every line"):
             _build(self.src, self.ing, self.dishes)
 
-    def test_weighed_recipe_with_mapped_ingredients_becomes_ready(self):
-        dish = self.dishes["dishes"][4]  # bot_chien: every ingredient mapped
-        self.assertEqual(dish["dish_key"], "bot_chien")
-        recipe = dish["team_recipe"]
-        recipe.update(status="weighed", serving_grams=300, measured_by="team", measured_on="2026-12-20")
-        for line in recipe["lines"]:
-            line["grams"] = 10
-        ds = _build(self.src, self.ing, self.dishes)
-        self.assertEqual(dish_readiness(ds, "bot_chien"), [])
-        self.assertEqual(data_quality(ds, "bot_chien"), DataQuality.RECIPE_DERIVED)
-
     def test_unknown_ingredient_in_recipe_is_rejected(self):
         self.dishes["dishes"][0]["team_recipe"]["lines"].append({"ingredient_id": "nope"})
         with self.assertRaisesRegex(ValidationError, "unknown ingredient"):
@@ -247,6 +238,132 @@ class ValidatorRulesTest(unittest.TestCase):
             Path(tmp, "dishes.json").write_text(json.dumps(self.dishes), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "disagree"):
                 load_dataset(Path(tmp))
+
+
+# Test-only fixture: fake weights so a recipe can pass the "weighed" schema.
+# These numbers never reach data/nutrition/.
+_FAKE_WEIGHING = dict(status="weighed", serving_grams=300, measured_by="test", measured_on="2026-12-20")
+# exact matches plus close matches that carry a match_note in the shipped data.
+_ELIGIBLE = ["rice_flour", "water", "egg_raw", "scallion_raw", "sugar", "daikon_raw", "carrot_raw"]
+
+
+class ReadinessRulesTest(unittest.TestCase):
+    """`dish_readiness()` / `data_quality()`: what may become recipe_derived."""
+
+    def setUp(self):
+        self.src, self.ing, self.dishes = (copy.deepcopy(x) for x in _raw())
+
+    def _ingredient(self, iid):
+        return next(i for i in self.ing["ingredients"] if i["ingredient_id"] == iid)
+
+    def _dish(self, key):
+        return next(d for d in self.dishes["dishes"] if d["dish_key"] == key)
+
+    def _recipe(self, key, ingredient_ids, weighed=True):
+        recipe = self._dish(key)["team_recipe"]
+        recipe["lines"] = [
+            {"ingredient_id": iid, "grams": 10 if weighed else None} for iid in ingredient_ids
+        ]
+        if weighed:
+            recipe.update(_FAKE_WEIGHING)
+        return _build(self.src, self.ing, self.dishes)
+
+    def assertNotRecipeDerived(self, ds, key):
+        self.assertNotEqual(dish_readiness(ds, key), [])
+        self.assertNotEqual(data_quality(ds, key), DataQuality.RECIPE_DERIVED)
+
+    def test_fixture_ingredients_are_exact_or_noted_close(self):
+        for iid in _ELIGIBLE:
+            ing = self._ingredient(iid)
+            with self.subTest(ingredient=iid):
+                self.assertIn(ing["match_quality"], ("exact", "close"))
+                if ing["match_quality"] == "close":
+                    self.assertTrue(ing["match_note"])
+
+    def test_unweighed_recipe_is_never_ready(self):
+        ds = self._recipe("bot_chien", _ELIGIBLE, weighed=False)
+        self.assertEqual(dish_readiness(ds, "bot_chien"), ["team recipe not weighed"])
+        self.assertEqual(data_quality(ds, "bot_chien"), DataQuality.NO_DATA)
+
+    def test_weighed_recipe_with_unmapped_ingredient_is_not_ready(self):
+        self.assertEqual(self._ingredient("cha_lua")["match_quality"], "unmapped")
+        ds = self._recipe("bot_chien", _ELIGIBLE + ["cha_lua"])
+        self.assertEqual(dish_readiness(ds, "bot_chien"), ["ingredient cha_lua: unmapped (no matching food record)"])
+        self.assertNotRecipeDerived(ds, "bot_chien")
+
+    def test_weighed_recipe_with_proxy_ingredient_is_not_ready(self):
+        # cooking_oil comes from a licensed, verified source (CC0): a license
+        # says the numbers may be used, not that they describe this food.
+        oil = self._ingredient("cooking_oil")
+        self.assertEqual(oil["match_quality"], "proxy")
+        ds = self._recipe("bot_chien", _ELIGIBLE + ["cooking_oil"])
+        self.assertTrue(ds.source(oil["source_ref"]["source_id"]).usable_for_values)
+        reasons = dish_readiness(ds, "bot_chien")
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("cooking_oil: proxy match", reasons[0])
+        self.assertNotRecipeDerived(ds, "bot_chien")
+
+    def test_close_match_without_note_is_not_ready(self):
+        self.assertEqual(self._ingredient("soy_sauce")["match_quality"], "close")
+        self.assertFalse(self._ingredient("soy_sauce").get("match_note"))
+        ds = self._recipe("bot_chien", _ELIGIBLE + ["soy_sauce"])
+        self.assertEqual(dish_readiness(ds, "bot_chien"), ["ingredient soy_sauce: close match without match_note"])
+        self.assertNotRecipeDerived(ds, "bot_chien")
+
+        self._ingredient("soy_sauce")["match_note"] = "test note: brand differs"
+        ds = _build(self.src, self.ing, self.dishes)
+        self.assertEqual(dish_readiness(ds, "bot_chien"), [])
+        self.assertEqual(recipe_match_notes(ds, "bot_chien")["soy_sauce"], "test note: brand differs")
+
+    def test_weighed_recipe_with_eligible_ingredients_becomes_recipe_derived(self):
+        ds = self._recipe("bot_chien", _ELIGIBLE)
+        self.assertEqual(dish_readiness(ds, "bot_chien"), [])
+        self.assertEqual(data_quality(ds, "bot_chien"), DataQuality.RECIPE_DERIVED)
+        notes = recipe_match_notes(ds, "bot_chien")
+        for iid in ("daikon_raw", "carrot_raw"):  # close matches keep their note
+            self.assertEqual(notes[iid], ds.ingredient(iid).match_note)
+
+    def test_unlicensed_source_blocks_even_an_exact_match(self):
+        # The schema already rejects this; ingredient_blockers checks it on its
+        # own so readiness never relies on match quality alone.
+        ds = self._recipe("bot_chien", _ELIGIBLE)
+        sid = ds.ingredient("rice_flour").source_ref.source_id
+        sources = [s.model_copy(update={"usable_for_values": False}) if s.source_id == sid else s for s in ds.sources]
+        unlicensed = ds.model_copy(update={"sources": sources})
+        self.assertIn(f"ingredient rice_flour: source {sid} is not licensed for values", ingredient_blockers(unlicensed, "rice_flour"))
+        self.assertNotEqual(dish_readiness(unlicensed, "bot_chien"), [])
+
+    def test_fndds_dish_reference_is_never_recipe_derived(self):
+        pho = self._dish("pho_bo")
+        self.assertTrue(pho["references"])
+        ds = _build(self.src, self.ing, self.dishes)
+        self.assertEqual(data_quality(ds, "pho_bo"), DataQuality.REFERENCE_PROXY)
+        # Even a reference claimed as an exact match does not count: only the
+        # weighed team recipe can make a dish recipe_derived.
+        for ref in pho["references"]:
+            ref["match_quality"] = "exact"
+        ds = _build(self.src, self.ing, self.dishes)
+        self.assertNotRecipeDerived(ds, "pho_bo")
+        self.assertEqual(data_quality(ds, "pho_bo"), DataQuality.REFERENCE_PROXY)
+
+    def test_fndds_reference_does_not_rescue_a_weighed_recipe_with_proxies(self):
+        lines = [ln["ingredient_id"] for ln in self._dish("pho_bo")["team_recipe"]["lines"]]
+        ds = self._recipe("pho_bo", lines)  # weighed, but beef_broth is a proxy
+        self.assertIn("beef_broth: proxy match", " ".join(dish_readiness(ds, "pho_bo")))
+        self.assertEqual(data_quality(ds, "pho_bo"), DataQuality.REFERENCE_PROXY)
+
+    def test_weighing_alone_makes_no_shipped_dish_ready(self):
+        # Every shipped recipe still has a proxy or unmapped ingredient, so
+        # weighing alone must not promote any of them.
+        for dish in _raw()[2]["dishes"]:
+            key = dish["dish_key"]
+            with self.subTest(dish=key):
+                self.setUp()
+                ds = self._recipe(key, [ln["ingredient_id"] for ln in dish["team_recipe"]["lines"]])
+                reasons = dish_readiness(ds, key)
+                self.assertNotIn("team recipe not weighed", reasons)
+                self.assertTrue(any("proxy match" in r or "unmapped" in r for r in reasons), reasons)
+                self.assertNotEqual(data_quality(ds, key), DataQuality.RECIPE_DERIVED)
 
 
 if __name__ == "__main__":

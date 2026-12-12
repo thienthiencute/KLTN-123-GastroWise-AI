@@ -135,11 +135,19 @@ dishes.json       DishEntry[]                           (Food catalog)
 
 | Nhãn | Điều kiện |
 | --- | --- |
-| `recipe_derived` | Công thức nhóm đã cân, mọi nguyên liệu có nguồn đã xác minh (`dish_readiness()` trả rỗng) |
-| `reference_proxy` | Chưa đủ điều kiện trên, nhưng có tham chiếu cấp món (FNDDS) |
+| `recipe_derived` | Công thức nhóm đã cân **và** mọi nguyên liệu vừa có nguồn có license đã xác minh, vừa là `exact` hoặc `close` có `match_note` (`dish_readiness()` trả rỗng). `proxy` và `unmapped` luôn chặn |
+| `reference_proxy` | Chưa đủ điều kiện trên, nhưng có tham chiếu cấp món (FNDDS). Tham chiếu cấp món không bao giờ làm món thành `recipe_derived`, kể cả khi ghi `exact` |
 | `no_data` | Không có gì |
 
-`match_quality` của từng nguyên liệu là độ tin cậy ở mức nguyên liệu. N2 nên hiển thị số nguyên liệu `proxy` trong một món.
+`match_quality` của từng nguyên liệu là độ tin cậy ở mức nguyên liệu.
+
+**License khác độ tương đồng (sửa sau review PR #9):** nguồn có license (FDC CC0) chỉ cho biết **được phép dùng số**, không cho biết số đó **mô tả đúng món Việt**. `ingredient_blockers()` kiểm hai điều kiện riêng:
+- nguồn `usable_for_values`;
+- `match_quality` thuộc `RECIPE_ELIGIBLE_MATCHES` (`exact`, `close`), và `close` phải có `match_note`.
+
+`recipe_match_notes()` trả `match_note` của các nguyên liệu trong công thức nhóm, để N2 giữ ghi chú `close` cạnh số liệu.
+
+Hệ quả với dữ liệu hiện tại: cả 5 món đều còn ít nhất một nguyên liệu `proxy` hoặc `unmapped`, nên **cân công thức thôi chưa đủ** để món nào thành `recipe_derived`. 4 nguyên liệu `close` chưa có `match_note`: `chili_red_raw`, `lettuce_raw`, `shrimp_cooked`, `soy_sauce`.
 
 ## 6. Công cụ và cách kiểm lại
 

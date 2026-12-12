@@ -6,8 +6,10 @@ Schema, loader and validation for the source-tracked nutrition data kept in
 This module does NOT feed the runtime catalog: `catalog.EMPTY_CATALOG` stays
 empty and no route reads these files. A dish only becomes a catalog candidate
 when `dish_readiness()` returns no blocking reason, i.e. the team has weighed
-the recipe (decision Q120) and every ingredient maps to a verified, licensed
-source. Nothing in N1 meets that bar.
+the recipe (decision Q120) and every ingredient comes from a verified, licensed
+source AND is an `exact` match or a `close` match with a note (never `proxy` or
+`unmapped`). A license only says numbers may be used, not that they describe
+the food. Nothing in N1 meets that bar.
 
 Rules enforced here:
 - every nutrient number is per 100 g edible portion and points at a source
@@ -279,28 +281,80 @@ def load_dataset(data_dir: Optional[Path] = None) -> NutritionDataset:
     )
 
 
-def dish_readiness(dataset: NutritionDataset, dish_key: str) -> List[str]:
-    """Reasons why a dish cannot yet become a recipe-derived catalog entry.
+RECIPE_ELIGIBLE_MATCHES = frozenset({MatchQuality.EXACT, MatchQuality.CLOSE})
+"""Match qualities an ingredient may have inside a recipe-derived dish.
 
-    Empty list = ready. Dish-level references (proxies) never make a dish
-    ready on their own; whether a proxy may be shown is a separate decision.
-    """
+`proxy` (a different food) and `unmapped` (no record) are never eligible, and a
+`close` match is eligible only with a `match_note` saying what differs.
+"""
+
+
+def _dish(dataset: NutritionDataset, dish_key: str) -> DishEntry:
     dish = next((d for d in dataset.dishes if d.dish_key == dish_key), None)
     if dish is None:
         raise KeyError(dish_key)
+    return dish
+
+
+def ingredient_blockers(dataset: NutritionDataset, ingredient_id: str) -> List[str]:
+    """Reasons an ingredient cannot be used in a recipe-derived dish.
+
+    Two independent checks: a licensed source says the numbers may be used, the
+    match quality says whether they describe this food. Passing one does not
+    imply the other.
+    """
+    ing = dataset.ingredient(ingredient_id)
     reasons: List[str] = []
-    recipe = dish.team_recipe
-    if recipe.status is not RecipeStatus.WEIGHED:
-        reasons.append("team recipe not weighed")
-    for line in recipe.lines:
-        ing = dataset.ingredient(line.ingredient_id)
-        if ing.match_quality is MatchQuality.UNMAPPED:
-            reasons.append(f"ingredient {ing.ingredient_id} has no licensed source")
+    if ing.source_ref is not None and not dataset.source(ing.source_ref.source_id).usable_for_values:
+        reasons.append(f"ingredient {ingredient_id}: source {ing.source_ref.source_id} is not licensed for values")
+    if ing.match_quality is MatchQuality.UNMAPPED:
+        reasons.append(f"ingredient {ingredient_id}: unmapped (no matching food record)")
+    elif ing.match_quality is MatchQuality.PROXY:
+        reasons.append(f"ingredient {ingredient_id}: proxy match (a different food), not eligible for recipe_derived")
+    elif ing.match_quality is MatchQuality.CLOSE and not ing.match_note:
+        reasons.append(f"ingredient {ingredient_id}: close match without match_note")
     return reasons
 
 
+def dish_readiness(dataset: NutritionDataset, dish_key: str) -> List[str]:
+    """Reasons why a dish cannot yet become a recipe-derived catalog entry.
+
+    Empty list = ready: the team recipe is weighed and every ingredient is
+    licensed and an `exact` match, or a `close` match with a note. Only the
+    team recipe counts. Dish-level references (e.g. FNDDS) and their recipe
+    lines never make a dish ready; whether a reference may be shown is a
+    separate decision (Q146).
+    """
+    recipe = _dish(dataset, dish_key).team_recipe
+    reasons: List[str] = []
+    if recipe.status is not RecipeStatus.WEIGHED:
+        reasons.append("team recipe not weighed")
+    for line in recipe.lines:
+        reasons.extend(ingredient_blockers(dataset, line.ingredient_id))
+    return list(dict.fromkeys(reasons))
+
+
+def recipe_match_notes(dataset: NutritionDataset, dish_key: str) -> Dict[str, str]:
+    """`match_note` of every team-recipe ingredient that has one, by id.
+
+    Keeps the explanation of `close` matches next to a recipe-derived dish so
+    the difference from the Vietnamese food is not lost downstream.
+    """
+    notes: Dict[str, str] = {}
+    for line in _dish(dataset, dish_key).team_recipe.lines:
+        ing = dataset.ingredient(line.ingredient_id)
+        if ing.match_note:
+            notes[ing.ingredient_id] = ing.match_note
+    return notes
+
+
 def data_quality(dataset: NutritionDataset, dish_key: str) -> DataQuality:
-    dish = next(d for d in dataset.dishes if d.dish_key == dish_key)
+    """Quality label of a dish.
+
+    `recipe_derived` only through `dish_readiness()` (team recipe). A dish-level
+    reference, whatever its match quality, gives at most `reference_proxy`.
+    """
+    dish = _dish(dataset, dish_key)
     if not dish_readiness(dataset, dish_key):
         return DataQuality.RECIPE_DERIVED
     if dish.references:
