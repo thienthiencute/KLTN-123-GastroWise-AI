@@ -456,16 +456,16 @@ class ValidationAndAuthTest(_ApiCase):
 
 
 class IsolationTest(unittest.TestCase):
+    # OpenAPI paths, not app.routes: newer FastAPI (CI 0.165) keeps an included
+    # router as one route entry, older (local 0.128) flattens it.
     def test_main_app_does_not_mount_nutrition_routes(self):
-        paths = {getattr(r, "path", "") for r in main.app.routes}
+        paths = set(main.app.openapi()["paths"])
         self.assertIn("/predict-food", paths)
         self.assertFalse(any(p.startswith("/nutrition") for p in paths))
 
     def test_nutrition_app_has_only_health_and_nutrition_routes(self):
-        paths = {getattr(r, "path", "") for r in nutrition_main.app.routes}
-        app_paths = {p for p in paths if not p.startswith(("/docs", "/redoc", "/openapi"))}
         self.assertEqual(
-            app_paths,
+            set(nutrition_main.app.openapi()["paths"]),
             {
                 "/",
                 "/nutrition/dishes",
