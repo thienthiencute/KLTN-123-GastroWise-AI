@@ -22,4 +22,8 @@ Modules:
   verified, sourced entry.
 - `dataset` (N1): schema and validator for the source-tracked data in
   `data/nutrition/`. Not used by the catalog or any route yet.
+- `engine` (N2a): pure nutrition computation over the dataset (ingredient
+  lookup, recipe-derived per 100 g / per serving, portions) with an explicit
+  `recipe_derived` / `reference_proxy` / `no_data` label. No route, not used
+  by the catalog.
 """

@@ -138,9 +138,10 @@ class ShippedDatasetTest(unittest.TestCase):
                 self.assertNotIn("data/nutrition", path.read_text(encoding="utf-8"))
 
     def test_catalog_does_not_use_the_dataset_yet(self):
-        # N1 prepares data only; wiring the dataset into lookups is N2.
+        # Only the N2a engine may read the dataset; the runtime catalog and the
+        # other modules stay unwired until N2b is approved.
         for path in sorted((REPO_ROOT / "app" / "nutrition").glob("*.py")):
-            if path.name == "dataset.py":
+            if path.name in ("dataset.py", "engine.py"):
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
             imported = set()
