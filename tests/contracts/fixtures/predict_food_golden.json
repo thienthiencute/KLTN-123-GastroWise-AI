@@ -1,0 +1,147 @@
+{
+  "description": "Golden outputs of POST /predict-food on AI main 9932854 (best.pt YOLO11m 5 classes, CLAHE, conf=0.25, OOD threshold 0.45). 2 test-split images per class, top-1 correct, confidence >= 0.63. Generated locally (ultralytics 8.4.216, torch 2.8.0, CPU). Confidence compared with tolerance 0.05. Nutrition values are the legacy UNVERIFIED hand-written dict, pinned only to protect business A.",
+  "model": "best.pt",
+  "source_commit": "9932854",
+  "cases": [
+    {
+      "image": "datasets/test/images/0754_png.rf.b4883de71cd20148deea934a3f58b643.jpg",
+      "ground_truth_class": "Banh-Mi",
+      "food_name": "Bánh Mì",
+      "original_name": "Bánh Mì",
+      "confidence": 0.8654,
+      "nutrition": {
+        "calories": 385,
+        "protein_g": 12.5,
+        "carbs_g": 55.0,
+        "fat_g": 14.0,
+        "serving_desc": "1 ổ bánh mì kẹp thịt chả"
+      }
+    },
+    {
+      "image": "datasets/test/images/0710_jpg.rf.e862d166120127949120ea76315fad09.jpg",
+      "ground_truth_class": "Banh-Mi",
+      "food_name": "Bánh Mì",
+      "original_name": "Bánh Mì",
+      "confidence": 0.855,
+      "nutrition": {
+        "calories": 385,
+        "protein_g": 12.5,
+        "carbs_g": 55.0,
+        "fat_g": 14.0,
+        "serving_desc": "1 ổ bánh mì kẹp thịt chả"
+      }
+    },
+    {
+      "image": "datasets/test/images/0414_jpg.rf.100d455127e8c261bea3b952db6e161c.jpg",
+      "ground_truth_class": "Bot Chien",
+      "food_name": "Bot Chien",
+      "original_name": "Bot Chien",
+      "confidence": 0.8901,
+      "nutrition": {
+        "calories": 480,
+        "protein_g": 11.0,
+        "carbs_g": 52.0,
+        "fat_g": 24.0,
+        "serving_desc": "1 đĩa bột chiên 2 trứng"
+      }
+    },
+    {
+      "image": "datasets/test/images/0432_jpg.rf.ed123b087a0c319f5f05fabb154bb027.jpg",
+      "ground_truth_class": "Bot Chien",
+      "food_name": "Bot Chien",
+      "original_name": "Bot Chien",
+      "confidence": 0.853,
+      "nutrition": {
+        "calories": 480,
+        "protein_g": 11.0,
+        "carbs_g": 52.0,
+        "fat_g": 24.0,
+        "serving_desc": "1 đĩa bột chiên 2 trứng"
+      }
+    },
+    {
+      "image": "datasets/test/images/0313_png.rf.ad4462dd40ec27c72af0aa7dd0d2833f.jpg",
+      "ground_truth_class": "Bun",
+      "food_name": "Bun",
+      "original_name": "Bun",
+      "confidence": 0.6865,
+      "nutrition": {
+        "calories": 440,
+        "protein_g": 22.0,
+        "carbs_g": 58.0,
+        "fat_g": 12.0,
+        "serving_desc": "1 tô bún nước"
+      }
+    },
+    {
+      "image": "datasets/test/images/0322_png.rf.f376769d22df4994a87156bb130d4f55.jpg",
+      "ground_truth_class": "Bun",
+      "food_name": "Bun",
+      "original_name": "Bun",
+      "confidence": 0.6516,
+      "nutrition": {
+        "calories": 440,
+        "protein_g": 22.0,
+        "carbs_g": 58.0,
+        "fat_g": 12.0,
+        "serving_desc": "1 tô bún nước"
+      }
+    },
+    {
+      "image": "datasets/test/images/0908_png.rf.65b1da8874bc38221f579d1ab9ebdb80.jpg",
+      "ground_truth_class": "Goi-Cuon",
+      "food_name": "Gỏi Cuốn",
+      "original_name": "Gỏi Cuốn",
+      "confidence": 0.8797,
+      "nutrition": {
+        "calories": 180,
+        "protein_g": 9.0,
+        "carbs_g": 28.0,
+        "fat_g": 2.5,
+        "serving_desc": "3 cuốn tôm thịt chấm tương"
+      }
+    },
+    {
+      "image": "datasets/test/images/0822_jpg.rf.97c24ad65e11d9fe7fc6bc422a639826.jpg",
+      "ground_truth_class": "Goi-Cuon",
+      "food_name": "Gỏi Cuốn",
+      "original_name": "Gỏi Cuốn",
+      "confidence": 0.8272,
+      "nutrition": {
+        "calories": 180,
+        "protein_g": 9.0,
+        "carbs_g": 28.0,
+        "fat_g": 2.5,
+        "serving_desc": "3 cuốn tôm thịt chấm tương"
+      }
+    },
+    {
+      "image": "datasets/test/images/0012_jpg.rf.5c705dd68a718c8c49b9cd9c99925532.jpg",
+      "ground_truth_class": "Pho",
+      "food_name": "Phở",
+      "original_name": "Phở",
+      "confidence": 0.6846,
+      "nutrition": {
+        "calories": 460,
+        "protein_g": 24.0,
+        "carbs_g": 62.0,
+        "fat_g": 11.5,
+        "serving_desc": "1 tô phở bò tái chín"
+      }
+    },
+    {
+      "image": "datasets/test/images/0005_png.rf.d4ab15b67ea0de1833a5e2b7905c81c5.jpg",
+      "ground_truth_class": "Pho",
+      "food_name": "Phở",
+      "original_name": "Phở",
+      "confidence": 0.6339,
+      "nutrition": {
+        "calories": 460,
+        "protein_g": 24.0,
+        "carbs_g": 62.0,
+        "fat_g": 11.5,
+        "serving_desc": "1 tô phở bò tái chín"
+      }
+    }
+  ]
+}

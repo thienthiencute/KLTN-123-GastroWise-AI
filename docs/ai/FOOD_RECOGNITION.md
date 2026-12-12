@@ -118,6 +118,8 @@ def preprocess_food_image(image_bytes: bytes) -> np.ndarray:
 
 ## 4. Nutrition Facts Mapping Engine
 
+> **Lưu ý (2026-12-12, AI Nutrition N0):** bảng dưới đây không có nguồn và mâu thuẫn với số mà code thật sự trả về (`app/core/nutrition_data.py`). Collection `food_nutrition_dictionary` không tồn tại. Mọi số dinh dưỡng hiện có đều **chưa xác minh**; xem `docs/ai/NUTRITION_DATA_AUDIT.md`. AI Nutrition mới nằm ở `app/nutrition` và `docs/ai/AI_NUTRITION_N0.md`.
+
 Upon identifying a food class, GastroWise maps the detected item to the `food_nutrition_dictionary` collection:
 
 | Class Key | Display Name | Serving Size | Calories (kcal) | Protein (g) | Carbs (g) | Fat (g) | Dietary Advice |

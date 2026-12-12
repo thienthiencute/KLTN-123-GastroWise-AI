@@ -2,6 +2,12 @@
 GastroWise AI Microservice - Vietnamese Food Nutrition Database
 Pure Python dictionary defining calories, macronutrients and serving descriptions
 for Vietnamese dishes, decoupled from computer vision dependencies.
+
+DATA STATUS: UNVERIFIED. These values have no cited source and no gram
+weights (see docs/ai/NUTRITION_DATA_AUDIT.md). They are kept unchanged only
+because POST /predict-food (image-based food recommendation) and nlu_service
+already return them. They are NOT AI Nutrition data: package app.nutrition
+must never import this module.
 """
 
 from typing import Dict, Any
