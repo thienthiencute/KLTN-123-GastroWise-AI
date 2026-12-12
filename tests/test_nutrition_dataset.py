@@ -138,10 +138,11 @@ class ShippedDatasetTest(unittest.TestCase):
                 self.assertNotIn("data/nutrition", path.read_text(encoding="utf-8"))
 
     def test_catalog_does_not_use_the_dataset_yet(self):
-        # Only the N2a engine may read the dataset; the runtime catalog and the
-        # other modules stay unwired until N2b is approved.
+        # Only the N2a engine and the N2b API layer (service.py policy,
+        # router.py HTTP, mounted by nutrition_main.py only) may read the
+        # dataset; the runtime catalog and the other modules stay unwired.
         for path in sorted((REPO_ROOT / "app" / "nutrition").glob("*.py")):
-            if path.name in ("dataset.py", "engine.py"):
+            if path.name in ("dataset.py", "engine.py", "service.py", "router.py"):
                 continue
             tree = ast.parse(path.read_text(encoding="utf-8"))
             imported = set()

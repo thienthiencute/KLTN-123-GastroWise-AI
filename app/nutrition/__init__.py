@@ -4,7 +4,9 @@ AI Nutrition foundation (business B), milestone N0.
 This package is deliberately isolated from business A (image-based food
 recommendation, `POST /predict-food`):
 
-- It is NOT wired into any HTTP route yet (the API comes in a later milestone).
+- It is NOT mounted by the production app (`main.py`, Modal app `gastrowise-ai`).
+  Since N2b its routes are served only by the separate app `nutrition_main.py`
+  (Modal app `gastrowise-ai-nutrition`, `modal_nutrition_app.py`).
 - It must NOT import `app.core.nutrition_data` (hand-written, unverified
   values) or `app.core.vision_service` (the business A pipeline), and must
   not import `app.api`. Enforced by `tests/test_nutrition_foundation.py`.
@@ -26,4 +28,7 @@ Modules:
   lookup, recipe-derived per 100 g / per serving, portions) with an explicit
   `recipe_derived` / `reference_proxy` / `no_data` label. No route, not used
   by the catalog.
+- `service` (N2b): what the API may publish: recipe provenance gate (Q156),
+  no numbers for ineligible ingredients, reference values only on request.
+- `router` (N2b): HTTP routes `/nutrition/*` (internal key required).
 """
