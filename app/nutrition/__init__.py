@@ -20,4 +20,6 @@ Modules:
 - `image_io`: safe image decoding for the future multi-image API.
 - `catalog`: nutrition lookup that returns `no_data` when a dish has no
   verified, sourced entry.
+- `dataset` (N1): schema and validator for the source-tracked data in
+  `data/nutrition/`. Not used by the catalog or any route yet.
 """

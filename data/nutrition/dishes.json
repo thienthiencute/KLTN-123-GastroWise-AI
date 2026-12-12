@@ -1,0 +1,578 @@
+{
+  "schema_version": 1,
+  "basis": "per 100 g edible portion",
+  "dishes": [
+    {
+      "dish_key": "pho_bo",
+      "model_class": "Pho",
+      "name_vi": "Phở bò",
+      "name_en": "Vietnamese beef noodle soup (pho)",
+      "aliases_vi": [
+        "phở",
+        "phở bò tái",
+        "phở bò chín"
+      ],
+      "kind": "prepared_dish",
+      "variant_note": "Lớp 'Phở' của best.pt không phân biệt phở bò/phở gà; N1 chọn phở bò tái-chín làm biến thể mặc định.",
+      "references": [
+        {
+          "source_ref": {
+            "source_id": "usda_fdc_fndds_2021_2023",
+            "food_id": "2707124",
+            "food_code": "28310330",
+            "description": "Soup, pho, with meat"
+          },
+          "match_quality": "proxy",
+          "match_note": "FNDDS 'Soup, pho, with meat' (công thức Mỹ, 100 g gồm 50 g nước, 20 g bánh phở, 20 g thịt bò...). Tỷ lệ nước dùng/bánh/thịt của tô phở Việt Nam có thể khác; chỉ dùng làm tham chiếu so sánh.",
+          "per_100g": {
+            "energy_kcal": 77.0,
+            "protein_g": 5.81,
+            "carbs_g": 5.6,
+            "fat_g": 3.33
+          },
+          "portions": {
+            "1 cup": 245.0
+          },
+          "recipe": [
+            {
+              "source_food_code": "14411",
+              "description": "Beverages, water, tap, drinking",
+              "grams": 50.0,
+              "ingredient_id": "water"
+            },
+            {
+              "source_food_code": "20134",
+              "description": "Rice noodles, cooked",
+              "grams": 20.0,
+              "ingredient_id": "banh_pho_cooked"
+            },
+            {
+              "source_food_code": "99997510",
+              "description": "Onions, cooked, as ingredient",
+              "grams": 5.0,
+              "ingredient_id": null
+            },
+            {
+              "source_food_code": "11043",
+              "description": "Mung beans, mature seeds, sprouted, raw",
+              "grams": 5.0,
+              "ingredient_id": "bean_sprouts_raw"
+            },
+            {
+              "source_food_code": "99992100",
+              "description": "Beef as ingredient in recipes",
+              "grams": 20.0,
+              "ingredient_id": null
+            },
+            {
+              "source_food_code": "2047",
+              "description": "Salt, table",
+              "grams": 0.9,
+              "ingredient_id": "salt"
+            }
+          ]
+        }
+      ],
+      "team_recipe": {
+        "status": "pending_weighing",
+        "composition_basis": "Danh sách nguyên liệu thường gặp (mô tả món), chưa có định lượng: chờ nhóm cân thực tế theo Q120. Không phải dữ liệu chính thức.",
+        "lines": [
+          {
+            "ingredient_id": "banh_pho_cooked",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "beef_eye_round_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "beef_brisket_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "beef_broth",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "onion_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "scallion_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "cilantro_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "basil_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "bean_sprouts_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "lime_juice",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "chili_red_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "fish_sauce",
+            "grams": null,
+            "note": "nêm thêm tại bàn, nếu có"
+          }
+        ],
+        "serving_grams": null,
+        "measured_by": null,
+        "measured_on": null
+      }
+    },
+    {
+      "dish_key": "banh_mi_thit",
+      "model_class": "Banh-Mi",
+      "name_vi": "Bánh mì thịt",
+      "name_en": "Vietnamese baguette sandwich (banh mi)",
+      "aliases_vi": [
+        "bánh mì",
+        "bánh mì thịt nguội",
+        "bánh mì kẹp thịt"
+      ],
+      "kind": "prepared_dish",
+      "variant_note": "Lớp 'Bánh Mì' không phân biệt nhân; N1 chọn bánh mì thịt nguội (pa tê, chả lụa, bơ, đồ chua, rau).",
+      "references": [],
+      "team_recipe": {
+        "status": "pending_weighing",
+        "composition_basis": "Danh sách nguyên liệu thường gặp (mô tả món), chưa có định lượng: chờ nhóm cân thực tế theo Q120. Không phải dữ liệu chính thức.",
+        "lines": [
+          {
+            "ingredient_id": "baguette_vn",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "liver_pate",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "mayonnaise",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "cha_lua",
+            "grams": null,
+            "note": "chưa có nguồn số liệu có license"
+          },
+          {
+            "ingredient_id": "carrot_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "daikon_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "cucumber_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "cilantro_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "chili_red_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "soy_sauce",
+            "grams": null,
+            "note": "xì dầu/nước tương rưới, nếu có"
+          }
+        ],
+        "serving_grams": null,
+        "measured_by": null,
+        "measured_on": null
+      }
+    },
+    {
+      "dish_key": "bun_thit_nuong",
+      "model_class": "Bun",
+      "name_vi": "Bún thịt nướng",
+      "name_en": "Rice vermicelli with grilled pork",
+      "aliases_vi": [
+        "bún",
+        "bún thịt nướng"
+      ],
+      "kind": "prepared_dish",
+      "variant_note": "Lớp 'Bun' của best.pt gộp nhiều món bún (bún bò, bún riêu, bún chả...). N1 tạm chọn bún thịt nướng; cần người dùng xác nhận (Q147).",
+      "references": [],
+      "team_recipe": {
+        "status": "pending_weighing",
+        "composition_basis": "Danh sách nguyên liệu thường gặp (mô tả món), chưa có định lượng: chờ nhóm cân thực tế theo Q120. Không phải dữ liệu chính thức.",
+        "lines": [
+          {
+            "ingredient_id": "bun_cooked",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "pork_shoulder_raw",
+            "grams": null,
+            "note": "ướp trước khi nướng; cần ghi công thức ướp"
+          },
+          {
+            "ingredient_id": "lettuce_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "perilla_raw",
+            "grams": null,
+            "note": "chưa có nguồn số liệu có license"
+          },
+          {
+            "ingredient_id": "cucumber_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "bean_sprouts_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "peanuts_roasted",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "scallion_raw",
+            "grams": null,
+            "note": "mỡ hành"
+          },
+          {
+            "ingredient_id": "cooking_oil",
+            "grams": null,
+            "note": "mỡ hành"
+          },
+          {
+            "ingredient_id": "carrot_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "daikon_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "fish_sauce",
+            "grams": null,
+            "note": "nước mắm chấm"
+          },
+          {
+            "ingredient_id": "sugar",
+            "grams": null,
+            "note": "nước mắm chấm và ướp thịt"
+          },
+          {
+            "ingredient_id": "lime_juice",
+            "grams": null,
+            "note": "nước mắm chấm"
+          },
+          {
+            "ingredient_id": "garlic_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "chili_red_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "water",
+            "grams": null,
+            "note": "nước mắm chấm"
+          }
+        ],
+        "serving_grams": null,
+        "measured_by": null,
+        "measured_on": null
+      }
+    },
+    {
+      "dish_key": "goi_cuon",
+      "model_class": "Goi-Cuon",
+      "name_vi": "Gỏi cuốn tôm thịt",
+      "name_en": "Vietnamese fresh spring rolls (shrimp and pork)",
+      "aliases_vi": [
+        "gỏi cuốn",
+        "cuốn"
+      ],
+      "kind": "prepared_dish",
+      "variant_note": "Model đếm được theo cuốn: khẩu phần nên tính theo số cuốn (Q137).",
+      "references": [
+        {
+          "source_ref": {
+            "source_id": "usda_fdc_fndds_2021_2023",
+            "food_id": "2708704",
+            "food_code": "58110200",
+            "description": "Roll with meat and/or shrimp, vegetables and rice paper, not fried"
+          },
+          "match_quality": "proxy",
+          "match_note": "FNDDS 'Roll with meat and/or shrimp, vegetables and rice paper, not fried' (công thức Mỹ: nhiều cà rốt, giá, đậu phộng; không có bún, thịt ba chỉ). Có khối lượng 1 cuốn (71 g) nhưng không đại diện gỏi cuốn Việt Nam.",
+          "per_100g": {
+            "energy_kcal": 112.0,
+            "protein_g": 5.65,
+            "carbs_g": 17.2,
+            "fat_g": 2.65
+          },
+          "portions": {
+            "1 roll (4-1/4\" x 1-1/2\" dia)": 71.0,
+            "1 cup": 83.0
+          },
+          "recipe": [
+            {
+              "source_food_code": "2048",
+              "description": "Vinegar, cider",
+              "grams": 15.0,
+              "ingredient_id": null
+            },
+            {
+              "source_food_code": "6179",
+              "description": "Sauce, fish, ready-to-serve",
+              "grams": 16.813,
+              "ingredient_id": "fish_sauce"
+            },
+            {
+              "source_food_code": "19335",
+              "description": "Sugars, granulated",
+              "grams": 4.2,
+              "ingredient_id": "sugar"
+            },
+            {
+              "source_food_code": "9160",
+              "description": "Lime juice, raw",
+              "grams": 15.5,
+              "ingredient_id": "lime_juice"
+            },
+            {
+              "source_food_code": "11215",
+              "description": "Garlic, raw",
+              "grams": 2.8,
+              "ingredient_id": "garlic_raw"
+            },
+            {
+              "source_food_code": "15151",
+              "description": "Crustaceans, shrimp, mixed species, cooked, moist heat (may contain additives to retain moisture)",
+              "grams": 44.0,
+              "ingredient_id": "shrimp_cooked"
+            },
+            {
+              "source_food_code": "11124",
+              "description": "Carrots, mature, raw",
+              "grams": 110.0,
+              "ingredient_id": "carrot_raw"
+            },
+            {
+              "source_food_code": "11043",
+              "description": "Mung beans, mature seeds, sprouted, raw",
+              "grams": 104.0,
+              "ingredient_id": "bean_sprouts_raw"
+            },
+            {
+              "source_food_code": "11291",
+              "description": "Onions, spring or scallions (includes tops and bulb), raw",
+              "grams": 30.0,
+              "ingredient_id": "scallion_raw"
+            },
+            {
+              "source_food_code": "2044",
+              "description": "Basil, fresh",
+              "grams": 0.75,
+              "ingredient_id": "basil_raw"
+            },
+            {
+              "source_food_code": "11165",
+              "description": "Coriander (cilantro) leaves, raw",
+              "grams": 2.0,
+              "ingredient_id": "cilantro_raw"
+            },
+            {
+              "source_food_code": "16390",
+              "description": "Peanuts, all types, dry-roasted, without salt",
+              "grams": 18.25,
+              "ingredient_id": "peanuts_roasted"
+            },
+            {
+              "source_food_code": "54319500",
+              "description": "Rice paper",
+              "grams": 56.8,
+              "ingredient_id": "rice_paper"
+            }
+          ]
+        }
+      ],
+      "team_recipe": {
+        "status": "pending_weighing",
+        "composition_basis": "Danh sách nguyên liệu thường gặp (mô tả món), chưa có định lượng: chờ nhóm cân thực tế theo Q120. Không phải dữ liệu chính thức.",
+        "lines": [
+          {
+            "ingredient_id": "rice_paper",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "shrimp_cooked",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "pork_belly_raw",
+            "grams": null,
+            "note": "luộc trước khi cuốn"
+          },
+          {
+            "ingredient_id": "bun_cooked",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "lettuce_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "basil_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "perilla_raw",
+            "grams": null,
+            "note": "chưa có nguồn số liệu có license"
+          },
+          {
+            "ingredient_id": "scallion_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "hoisin_sauce",
+            "grams": null,
+            "note": "nước chấm"
+          },
+          {
+            "ingredient_id": "peanuts_roasted",
+            "grams": null,
+            "note": "nước chấm"
+          }
+        ],
+        "serving_grams": null,
+        "measured_by": null,
+        "measured_on": null
+      }
+    },
+    {
+      "dish_key": "bot_chien",
+      "model_class": "Bot Chien",
+      "name_vi": "Bột chiên",
+      "name_en": "Fried rice-flour cake with egg",
+      "aliases_vi": [
+        "bột chiên",
+        "bột chiên trứng"
+      ],
+      "kind": "prepared_dish",
+      "variant_note": "Không có bản ghi tương đương trong FNDDS. Bánh bột (bột gạo + bột năng + nước, hấp) chiên với trứng; lượng dầu thấm cần cân trước/sau khi chiên.",
+      "references": [],
+      "team_recipe": {
+        "status": "pending_weighing",
+        "composition_basis": "Danh sách nguyên liệu thường gặp (mô tả món), chưa có định lượng: chờ nhóm cân thực tế theo Q120. Không phải dữ liệu chính thức.",
+        "lines": [
+          {
+            "ingredient_id": "rice_flour",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "tapioca_starch",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "water",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "egg_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "cooking_oil",
+            "grams": null,
+            "note": "lượng dầu thấm, không phải lượng dầu cho vào chảo"
+          },
+          {
+            "ingredient_id": "scallion_raw",
+            "grams": null,
+            "note": null
+          },
+          {
+            "ingredient_id": "soy_sauce",
+            "grams": null,
+            "note": "nước chấm"
+          },
+          {
+            "ingredient_id": "vinegar",
+            "grams": null,
+            "note": "nước chấm/đồ chua"
+          },
+          {
+            "ingredient_id": "sugar",
+            "grams": null,
+            "note": "nước chấm/đồ chua"
+          },
+          {
+            "ingredient_id": "daikon_raw",
+            "grams": null,
+            "note": "đồ chua, nếu có"
+          },
+          {
+            "ingredient_id": "carrot_raw",
+            "grams": null,
+            "note": "đồ chua, nếu có"
+          }
+        ],
+        "serving_grams": null,
+        "measured_by": null,
+        "measured_on": null
+      }
+    }
+  ],
+  "model_class_note": "model_class = tên lớp trong data.yaml của best.pt (đầu ra detector), không phải food_name hiển thị của /predict-food."
+}
